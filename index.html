@@ -1,7 +1,154 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Moka Resto Bar</title><style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#392318;color:#faf0df;font-family:Georgia,serif}.photo{position:absolute;inset:0;background-position:center;background-size:cover;opacity:0;transition:opacity 1.5s}.photo.on{opacity:1}#overlay{position:absolute;inset:0;background:linear-gradient(90deg,rgba(30,15,8,.77),rgba(30,15,8,.18));display:flex;align-items:center;justify-content:flex-start;gap:5vw;padding:0 8vw;transition:opacity 1.5s}#overlay.hidden{opacity:0;pointer-events:none}.brand{width:27vw;text-align:left;flex:none;filter:drop-shadow(0 3px 10px #160b05)}.brand img{width:100%;max-height:32vh;object-fit:contain}#fallback{font-size:6vw}#date{font-size:clamp(16px,2.3vw,50px);border-top:1px solid #bdb18a;padding-top:1em;margin:1.8em 0 0;font-style:italic}svg{width:min(48vw,85vh);flex:none;height:auto;filter:drop-shadow(0 8px 25px #211208aa)}#controls{position:absolute;bottom:12px;right:12px;z-index:10}#controls[hidden]{display:none}body.presentation{cursor:none}button{background:#392318;color:white;border:1px solid #bdb18a;cursor:pointer;border-radius:8px;padding:12px 20px;font:16px Arial,sans-serif}#notice{position:absolute;bottom:65px;right:12px;background:#392318;padding:12px;max-width:340px;font:16px Arial,sans-serif;z-index:11}#notice[hidden]{display:none}
-@media(max-aspect-ratio:1/1){#overlay{flex-direction:column;justify-content:center;gap:4vh;padding:4vw}.brand{width:55vw;text-align:center}.brand img{max-height:18vh}#date{margin:.6em 0 0;padding-top:.5em}svg{width:min(82vw,55vh)}}
-</style></head><body><div class="photo" id="p0"></div><div class="photo" id="p1"></div><main id="overlay"><section class="brand"><img src="logo.png" alt="Moka Resto Bar" onerror="this.hidden=true;document.getElementById('fallback').hidden=false"><div id="fallback" hidden>Moka<br><small style="font-size:.35em;letter-spacing:.2em">RESTO BAR</small></div><div id="date"></div></section><svg viewBox="0 0 400 400" aria-label="Reloj analógico"><defs><radialGradient id="dial"><stop stop-color="#57351f"/><stop offset="1" stop-color="#321b10"/></radialGradient><linearGradient id="rim" x2="1" y2="1"><stop stop-color="#fff0c8"/><stop offset=".5" stop-color="#a87543"/><stop offset="1" stop-color="#f2d3a0"/></linearGradient></defs><circle cx="200" cy="200" r="193" fill="url(#dial)" stroke="url(#rim)" stroke-width="6"/><circle cx="200" cy="200" r="186" fill="none" stroke="#e7d5b2" stroke-width="1"/><g transform="translate(200 200) rotate(22)" fill="#a16b40" opacity=".27"><path d="M-5 -83 C-88 -78 -99 70 -15 86 C17 48 -38 12 -5 -83Z"/><path d="M10 -83 C95 -74 99 70 0 86 C35 42 -19 4 10 -83Z"/></g><g id="marks"/><g id="hands" stroke-linecap="round"><line id="hour" x1="200" y1="210" x2="200" y2="105" stroke="#fff2d8" stroke-width="9"/><line id="minute" x1="200" y1="214" x2="200" y2="60" stroke="#fff2d8" stroke-width="5"/><line id="second" x1="200" y1="228" x2="200" y2="42" stroke="#cc9167" stroke-width="2"/><circle cx="200" cy="200" r="7" fill="#bdb18a"/></g></svg></main><div id="controls"><button id="full">Pantalla completa</button></div><div id="notice" role="status" hidden></div><script>
-const $=id=>document.getElementById(id),ns='http://www.w3.org/2000/svg';function elem(tag,attrs,txt){let e=document.createElementNS(ns,tag);for(let k in attrs)e.setAttribute(k,attrs[k]);if(txt)e.textContent=txt;$('marks').appendChild(e)}for(let i=0;i<60;i++){let a=i*Math.PI/30,r=i%5===0?171:177;elem('line',{x1:200+r*Math.sin(a),y1:200-r*Math.cos(a),x2:200+181*Math.sin(a),y2:200-181*Math.cos(a),stroke:'#e5d3ad','stroke-width':i%5===0?3:1})}for(let i=1;i<=12;i++){let a=i*Math.PI/6;elem('text',{x:200+148*Math.sin(a),y:200-148*Math.cos(a)+10,'text-anchor':'middle',fill:'#fff2d8','font-size':31},i)}let tf=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Bogota',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}),df=new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',weekday:'long',day:'numeric',month:'long',year:'numeric'});function tick(){let d=new Date(),p={};tf.formatToParts(d).forEach(x=>p[x.type]=+x.value);let s=p.second+d.getMilliseconds()/1000,m=p.minute+s/60,h=p.hour+m/60;[['hour',h*30],['minute',m*6],['second',s*6]].forEach(([id,a])=>$(id).setAttribute('transform','rotate('+a+' 200 200)'));let date=df.format(d);$('date').textContent=date.charAt(0).toUpperCase()+date.slice(1)}tick();setInterval(tick,100);
-let photos=[],bag=[],last='',layer=1,count=0,timer=null,restore=null;function next(){if(!bag.length){bag=photos.slice();for(let i=bag.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}if(bag.length>1&&bag[bag.length-1]===last)[bag[0],bag[bag.length-1]]=[bag[bag.length-1],bag[0]]}return bag.pop()}function show(){if(!photos.length)return;let url=next(),img=new Image();img.onload=()=>{let n=1-layer;$('p'+n).style.backgroundImage='url('+JSON.stringify(url)+')';$('p'+n).classList.add('on');$('p'+layer).classList.remove('on');layer=n;last=url;count++;if(count%5===0){$('overlay').classList.add('hidden');clearTimeout(restore);restore=setTimeout(()=>$('overlay').classList.remove('hidden'),10000)}timer=setTimeout(show,15000)};img.onerror=()=>{timer=setTimeout(show,1500)};img.src=url}function start(list){photos=list;bag=[];count=0;if(list.length)show()}function activeFull(){return Boolean(document.fullscreenElement||document.webkitFullscreenElement||document.msFullscreenElement||window.innerHeight>=screen.height-2&&window.innerWidth>=screen.width-2)}function syncFull(){let on=activeFull();$('controls').hidden=on;document.body.classList.toggle('presentation',on);if(on)$('notice').hidden=true}function unavailable(){$('notice').textContent='Este navegador no permite activar pantalla completa desde la página. Usa el menú del televisor o F11 en un computador.';$('notice').hidden=false;setTimeout(()=>$('notice').hidden=true,8000)}$('full').onclick=function(){let el=document.documentElement,fn=el.requestFullscreen||el.webkitRequestFullscreen||el.msRequestFullscreen;if(!fn){unavailable();return}try{let result=fn.call(el);if(result&&result.catch)result.catch(unavailable)}catch(e){unavailable()}};['fullscreenchange','webkitfullscreenchange','MSFullscreenChange'].forEach(e=>document.addEventListener(e,syncFull));window.addEventListener('resize',syncFull);syncFull();const initialPhotos=Array.from({length:8},(_,i)=>'mokacofi-0'+(i+1)+'.jpg');if(location.protocol==='file:')start(initialPhotos);else fetch('imagenes.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(a=>start(Array.isArray(a)?a:initialPhotos)).catch(()=>start(initialPhotos));
-</script></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moka Resto Bar</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#392318;color:#faf0df;font-family:Georgia,serif}
+.photo{position:absolute;inset:0;background-position:center;background-size:cover;background-repeat:no-repeat;opacity:0;transition:opacity 1.5s ease}
+.photo.on{opacity:1}
+#panel{position:absolute;left:5vw;top:50%;transform:translateY(-50%);width:min(31vw,530px);padding:32px 34px;border-radius:24px;background:linear-gradient(135deg,rgba(34,18,10,.42),rgba(53,29,17,.20));border:1px solid rgba(244,228,197,.16);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 15px 45px rgba(20,10,6,.18);transition:opacity 1.2s ease}
+#panel.hidden,#clockWrap.hidden{opacity:0;pointer-events:none}
+.brand{filter:drop-shadow(0 3px 10px rgba(22,11,5,.25))}
+.brand img{width:100%;max-height:33vh;object-fit:contain;display:block}
+#fallback{font-size:clamp(36px,6vw,104px);line-height:.88;color:#fff8ef}
+#fallback small{display:block;font-size:.35em;letter-spacing:.22em;margin-top:.18em}
+#date{font-size:clamp(18px,2.35vw,48px);border-top:1px solid rgba(233,214,179,.55);padding-top:1em;margin:1.35em 0 0;font-style:italic;line-height:1.18;text-shadow:0 2px 10px rgba(0,0,0,.28)}
+#clockWrap{position:absolute;top:3.5vh;right:2.6vw;width:min(24vw,32vh);transition:opacity 1.2s ease;filter:drop-shadow(0 8px 22px rgba(33,18,10,.18))}
+#clockWrap svg{width:100%;height:auto;display:block}
+#controls{position:absolute;bottom:12px;right:12px;opacity:1;z-index:10;transition:opacity .3s}
+#controls:hover,#controls:focus-within{opacity:1}
+#controls[hidden],#notice[hidden]{display:none}
+body.presentation{cursor:none}
+button{background:#392318;color:#fff;border:1px solid #bdb18a;border-radius:8px;padding:12px 20px;font:16px Arial,sans-serif;cursor:pointer}
+#notice{position:absolute;bottom:65px;right:12px;background:#392318;padding:12px;max-width:340px;font:16px Arial,sans-serif;z-index:11;border:1px solid rgba(255,255,255,.15);border-radius:10px}
+body:not(.ready) #controls{opacity:1}
+@media(max-width: 1000px){
+  #panel{width:min(42vw,500px);left:4vw}
+  #clockWrap{width:min(30vw,26vh)}
+}
+@media(max-aspect-ratio:1/1){
+  #panel{left:5vw;right:5vw;top:auto;bottom:6vh;transform:none;width:auto;padding:24px}
+  #clockWrap{top:3vh;right:4vw;width:min(34vw,24vh)}
+  .brand img{max-height:18vh}
+  #date{font-size:clamp(18px,3.8vw,28px)}
+}
+</style>
+</head>
+<body>
+  <div class="photo" id="p0"></div>
+  <div class="photo" id="p1"></div>
+
+  <section id="panel">
+    <div class="brand">
+      <img src="logo.png" alt="Moka Resto Bar" onerror="this.hidden=true;document.getElementById('fallback').hidden=false">
+      <div id="fallback" hidden>Moka<small>RESTO BAR</small></div>
+      <div id="date"></div>
+    </div>
+  </section>
+
+  <div id="clockWrap" aria-hidden="true">
+    <svg viewBox="0 0 400 400" aria-label="Reloj analógico">
+      <defs>
+        <radialGradient id="dial"><stop stop-color="#57351f"/><stop offset="1" stop-color="#321b10"/></radialGradient>
+        <linearGradient id="rim" x2="1" y2="1"><stop stop-color="#fff0c8"/><stop offset=".5" stop-color="#a87543"/><stop offset="1" stop-color="#f2d3a0"/></linearGradient>
+      </defs>
+      <circle cx="200" cy="200" r="193" fill="url(#dial)" stroke="url(#rim)" stroke-width="6"/>
+      <circle cx="200" cy="200" r="186" fill="none" stroke="#e7d5b2" stroke-width="1"/>
+      <g transform="translate(200 200) rotate(22)" fill="#a16b40" opacity=".27">
+        <path d="M-5 -83 C-88 -78 -99 70 -15 86 C17 48 -38 12 -5 -83Z"/>
+        <path d="M10 -83 C95 -74 99 70 0 86 C35 42 -19 4 10 -83Z"/>
+      </g>
+      <g id="marks"></g>
+      <g id="hands" stroke-linecap="round">
+        <line id="hour" x1="200" y1="210" x2="200" y2="105" stroke="#fff2d8" stroke-width="10"/>
+        <line id="minute" x1="200" y1="214" x2="200" y2="60" stroke="#fff2d8" stroke-width="6"/>
+        <line id="second" x1="200" y1="228" x2="200" y2="42" stroke="#cc9167" stroke-width="2.4"/>
+        <circle cx="200" cy="200" r="7.5" fill="#bdb18a"/>
+      </g>
+    </svg>
+  </div>
+
+  <div id="controls"><button id="full">Pantalla completa</button></div>
+  <div id="notice" role="status" hidden></div>
+
+<script>
+const $=id=>document.getElementById(id), ns='http://www.w3.org/2000/svg';
+function elem(tag,attrs,txt){let e=document.createElementNS(ns,tag);for(let k in attrs)e.setAttribute(k,attrs[k]);if(txt)e.textContent=txt;$('marks').appendChild(e)}
+for(let i=0;i<60;i++){
+  let a=i*Math.PI/30,r=i%5===0?171:177;
+  elem('line',{x1:200+r*Math.sin(a),y1:200-r*Math.cos(a),x2:200+181*Math.sin(a),y2:200-181*Math.cos(a),stroke:'#e5d3ad','stroke-width':i%5===0?3:1})
+}
+for(let i=1;i<=12;i++){
+  let a=i*Math.PI/6;
+  elem('text',{x:200+148*Math.sin(a),y:200-148*Math.cos(a)+10,'text-anchor':'middle',fill:'#fff2d8','font-size':31},i)
+}
+
+let tf=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Bogota',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}),
+    df=new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',weekday:'long',day:'numeric',month:'long',year:'numeric'});
+function tick(){
+  let d=new Date(),p={};
+  tf.formatToParts(d).forEach(x=>p[x.type]=+x.value);
+  let s=p.second+d.getMilliseconds()/1000,m=p.minute+s/60,h=p.hour+m/60;
+  [['hour',h*30],['minute',m*6],['second',s*6]].forEach(([id,a])=>$(id).setAttribute('transform',`rotate(${a} 200 200)`));
+  let date=df.format(d);
+  $('date').textContent=date.charAt(0).toUpperCase()+date.slice(1)
+}
+tick(); setInterval(tick,100);
+
+let photos=[],bag=[],last='',layer=1,count=0,timer=null,restore=null,generation=0;
+function next(){
+  if(!bag.length){
+    bag=photos.slice();
+    for(let i=bag.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}
+    if(bag.length>1&&bag[bag.length-1]===last)[bag[0],bag[bag.length-1]]=[bag[bag.length-1],bag[0]]
+  }
+  return bag.pop()
+}
+function setOverlayVisible(visible){
+  $('panel').classList.toggle('hidden',!visible);
+  $('clockWrap').classList.toggle('hidden',!visible);
+}
+function show(){
+  if(!photos.length)return;
+  let url=next(),g=generation,img=new Image();
+  img.onload=()=>{
+    if(g!==generation)return;
+    let n=1-layer;
+    $('p'+n).style.backgroundImage='url('+JSON.stringify(url)+')';
+    $('p'+n).classList.add('on');
+    $('p'+layer).classList.remove('on');
+    layer=n; last=url; count++;
+    if(count%5===0){
+      setOverlayVisible(false);
+      clearTimeout(restore);
+      restore=setTimeout(()=>setOverlayVisible(true),10000)
+    } else {
+      setOverlayVisible(true)
+    }
+    timer=setTimeout(show,15000)
+  };
+  img.onerror=()=>{if(g===generation)timer=setTimeout(show,1500)};
+  img.src=url
+}
+function start(list){
+  generation++; clearTimeout(timer); clearTimeout(restore);
+  setOverlayVisible(true); photos=list; bag=[]; count=0;
+  if(list.length){document.body.classList.add('ready'); show()}
+}
+
+function activeFull(){return Boolean(document.fullscreenElement||document.webkitFullscreenElement||document.msFullscreenElement||window.innerHeight>=screen.height-2&&window.innerWidth>=screen.width-2)}
+function syncFull(){let on=activeFull(); $('controls').hidden=on; document.body.classList.toggle('presentation',on); if(on)$('notice').hidden=true}
+function unavailable(){ $('notice').textContent='Este navegador no permite activar pantalla completa desde la página. Usa el menú del televisor o F11 en un computador.'; $('notice').hidden=false; setTimeout(()=>$('notice').hidden=true,8000)}
+$('full').onclick=function(){let el=document.documentElement,fn=el.requestFullscreen||el.webkitRequestFullscreen||el.msRequestFullscreen;if(!fn){unavailable();return}try{let result=fn.call(el);if(result&&result.catch)result.catch(unavailable)}catch(e){unavailable()}};
+['fullscreenchange','webkitfullscreenchange','MSFullscreenChange'].forEach(e=>document.addEventListener(e,syncFull));
+window.addEventListener('resize',syncFull); syncFull();
+
+const initialPhotos=["mokacofi-01.jpg","mokacofi-02.jpg","mokacofi-03.jpg","mokacofi-04.jpg","mokacofi-05.jpg","mokacofi-06.jpg","mokacofi-07.jpg","mokacofi-08.jpg"];
+if(location.protocol==='file:') start(initialPhotos);
+else fetch('imagenes.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(a=>{if(!photos.length&&Array.isArray(a))start(a)}).catch(()=>{if(!photos.length)start(initialPhotos)});
+</script>
+</body>
+</html>
